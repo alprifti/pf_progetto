@@ -2510,7 +2510,7 @@ struct DOCTEST_INTERFACE MessageBuilder : public MessageData {
     // kept here just for backwards-compatibility - the comma operator should be preferred now
     template <typename T>
     MessageBuilder &operator<<(const T &in) {
-        return this->operator,(in);
+        return operator,(in);
     }
 
     // the `,` operator has the lowest operator precedence - if `<<` is used by the user then
@@ -2519,7 +2519,7 @@ struct DOCTEST_INTERFACE MessageBuilder : public MessageData {
     // an operator of the MessageBuilder class is called first before the rest of the parameters
     template <typename T>
     MessageBuilder &operator*(const T &in) {
-        return this->operator,(in);
+        return operator,(in);
     }
 
     bool log();
@@ -6187,7 +6187,7 @@ void ContextScopeBase::destroy() {
     if (std::uncaught_exception()) {
 #endif
         std::ostringstream s;
-        this->stringify(&s);
+        stringify(&s);
         g_cs->stringifiedContexts.emplace_back(s.str().c_str());
     }
     g_infoContexts.pop_back();

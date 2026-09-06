@@ -21,12 +21,12 @@ int main() {
     }
     boids::Flock flock{};
 
-    //take input stream of parameters and initialize flock
+    // take input stream of parameters and initialize flock
     std::string path{"config/"};
     std::string file_name{};
-    std::cout<<"Insert configuration file name"<<std::endl;
-    std::cin >>file_name;
-    path+=file_name;
+    std::cout << "Insert configuration file name" << std::endl;
+    std::cin >> file_name;
+    path += file_name;
     std::ifstream is{path};
     if (!(is.is_open())) {
       throw std::runtime_error{"Failure to open configuration file"};
@@ -74,9 +74,9 @@ int main() {
 
       if (iterations % 60 == 0) {
         statistics = flock.flock_statistics();
-        os << static_cast<double>(iterations) * flock.get_dt() << " " << statistics[0] << " "
-           << statistics[1] << " " << statistics[2] << " " << statistics[3]
-           << std::endl;
+        os << static_cast<double>(iterations) * flock.get_dt() << " "
+           << statistics[0] << " " << statistics[1] << " " << statistics[2]
+           << " " << statistics[3] << std::endl;
       }
 
       window.clear(sf::Color::Black);
@@ -84,7 +84,7 @@ int main() {
       // draw triangles
       for (long unsigned int i = 0; i != flock.size(); i++) {
         triangles[i].setRotation(
-            static_cast<float>((flock[i].orientation()) * 180.0 /  M_PI+90.f));
+            static_cast<float>((flock[i].orientation()) * 180.0 / M_PI + 90.f));
         triangles[i].setPosition(static_cast<float>(flock[i].get_pos_x()),
                                  static_cast<float>(flock[i].get_pos_y()));
         window.draw(triangles[i]);

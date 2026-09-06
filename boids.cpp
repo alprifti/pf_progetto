@@ -24,21 +24,21 @@ double Boid::true_distance(Boid const& a) const {
   double dy{std::abs(pos_[1] - a.pos_[1])};
   if (dx > 400) {
     dx = 800 - dx;
-    assert(dx<400);
+    assert(dx < 400);
   }
   if (dy > 300) {
     dy = 600 - dy;
-    assert(dy<300);
+    assert(dy < 300);
   }
   return {std::sqrt((dx * dx) + (dy * dy))};
 }
 
 Flock Boid::find_closest_boids(Flock const& flock, double distance) const {
   Flock closest{};
-  for (const Boid& b : flock.flock_) {
-  if (this->pos_ == b.pos_) continue;
-    if (this->true_distance(b) < distance) {
-      Boid other{b};
+  for (auto it = flock.begin(); it != flock.end(); it++) {
+    if (pos_ == it->pos_) continue;
+    if (true_distance(*it) < distance) {
+      Boid other{*it};
       double dx{pos_[0] - other.pos_[0]};
       double dy{pos_[1] - other.pos_[1]};
 
@@ -75,10 +75,11 @@ std::array<double, 2> Boid::separation(Flock const& close) {
   std::array<double, 2> sum{};
   std::array<double, 2> distance_array{};
   for (auto it = close.begin(); it != close.end(); it++) {
-    distance_array = this->distance_diff_array(*it);
+    distance_array = distance_diff_array(*it);
     sum = sum_arr(sum, distance_array);
   }
-  return {-Flock::s_ * sum[0], -Flock::s_ * sum[1]};
+  double s{close.get_s()};
+  return {-s * sum[0], -s * sum[1]};
 }
 
 std::array<double, 2> Boid::alignment(Flock const& close) {
@@ -89,10 +90,11 @@ std::array<double, 2> Boid::alignment(Flock const& close) {
   }
 
   for (auto it = close.begin(); it != close.end(); it++) {
-    sum = sum_arr(sum, this->velocity_diff_array(*it));
+    sum = sum_arr(sum, velocity_diff_array(*it));
   }
   const double num{1.0 / static_cast<double>(n)};
-  return {Flock::a_ * num * sum[0], Flock::a_ * num * sum[1]};
+  double a{close.get_a()};
+  return {a * num * sum[0], a * num * sum[1]};
 }
 
 std::array<double, 2> Boid::cohesion(Flock const& close) {
@@ -109,7 +111,8 @@ std::array<double, 2> Boid::cohesion(Flock const& close) {
   const double num{1.0 / static_cast<double>(n)};
   sum[0] = (num * sum[0]);
   sum[1] = (num * sum[1]);
-  return {Flock::c_ * (sum[0] - pos_[0]), Flock::c_ * (sum[1] - pos_[1])};
+  double c{close.get_c()};
+  return {c * (sum[0] - pos_[0]), c * (sum[1] - pos_[1])};
 }
 
 Boid::Boid(std::array<double, 2> pos, std::array<double, 2> vel)
@@ -121,15 +124,15 @@ Boid::Boid()
 // returns an updated boid based on those near it
 Boid Boid::update_boid(Flock const& flock) {
   Flock near{};
-  Flock separation{};
+  Flock near_s{};
 
-  near = this->find_closest_boids(flock, Flock::dist_);
-  separation = this->find_closest_boids(near, Flock::d_s_);
+  near = find_closest_boids(flock, flock.get_dist());
+  near_s = find_closest_boids(near, flock.get_d_s());
 
   Boid return_boid{*this};
   return_boid.clamp_speed();
-  return_boid.pos_[0] = pos_[0] + vel_[0] * Flock::dt_;
-  return_boid.pos_[1] = pos_[1] + vel_[1] * Flock::dt_;
+  return_boid.pos_[0] = pos_[0] + vel_[0] * flock.get_dt();
+  return_boid.pos_[1] = pos_[1] + vel_[1] * flock.get_dt();
 
   if (near.size() == 0) {
     if (return_boid.pos_[0] >= 0 && return_boid.pos_[1] >= 0 &&
@@ -140,14 +143,14 @@ Boid Boid::update_boid(Flock const& flock) {
       return return_boid;
     }
   }
-  std::array<double, 2> new_vel1{this->separation(separation)};
-  std::array<double, 2> new_vel2{this->alignment(near)};
-  std::array<double, 2> new_vel3{this->cohesion(near)};
+  std::array<double, 2> new_vel1{separation(near_s)};
+  std::array<double, 2> new_vel2{alignment(near)};
+  std::array<double, 2> new_vel3{cohesion(near)};
   return_boid.vel_[0] += new_vel1[0] + new_vel2[0] + new_vel3[0];
   return_boid.vel_[1] += new_vel1[1] + new_vel2[1] + new_vel3[1];
 
-  return_boid.pos_[0] = pos_[0] + return_boid.vel_[0] * Flock::dt_;
-  return_boid.pos_[1] = pos_[1] + return_boid.vel_[1] * Flock::dt_;
+  return_boid.pos_[0] = pos_[0] + return_boid.vel_[0] * flock.get_dt();
+  return_boid.pos_[1] = pos_[1] + return_boid.vel_[1] * flock.get_dt();
 
   if (return_boid.pos_[0] >= 0 && return_boid.pos_[1] >= 0 &&
       return_boid.pos_[0] <= 800 && return_boid.pos_[1] <= 600) {
@@ -169,14 +172,15 @@ double Boid::get_pos_x() const { return pos_[0]; };
 double Boid::get_pos_y() const { return pos_[1]; };
 
 void Boid::clamp_speed() {
+  Flock flock;
   double velocity{std::sqrt(vel_[0] * vel_[0] + vel_[1] * vel_[1])};
   if (velocity > 0.01) {
-    if (velocity > Flock::max_speed_) {
-      double scale = Flock::max_speed_ / velocity;
+    if (velocity > flock.get_max_speed()) {
+      double scale = flock.get_max_speed() / velocity;
       vel_[0] *= scale;
       vel_[1] *= scale;
-    } else if (velocity < Flock::min_speed_) {
-      double scale = Flock::min_speed_ / velocity;
+    } else if (velocity < flock.get_min_speed()) {
+      double scale = flock.get_min_speed() / velocity;
       vel_[0] *= scale;
       vel_[1] *= scale;
     }
@@ -184,7 +188,7 @@ void Boid::clamp_speed() {
     std::random_device rd;
     std::default_random_engine eng(rd());
     std::uniform_real_distribution<double> velocity_distribution(
-        Flock::min_speed_, Flock::max_speed_);
+        flock.get_min_speed(), flock.get_max_speed());
     std::uniform_real_distribution<double> orientation(0.0, 2.0 * M_PI);
     double speed{velocity_distribution(eng)};
     double angle{orientation(eng)};
@@ -192,9 +196,9 @@ void Boid::clamp_speed() {
     vel_[1] = speed * std::sin(angle);
   }
   assert(std::sqrt(vel_[0] * vel_[0] + vel_[1] * vel_[1]) >
-         Flock::min_speed_ - 0.1);
+         flock.get_min_speed() - 0.1);
   assert(std::sqrt(vel_[0] * vel_[0] + vel_[1] * vel_[1]) <
-         Flock::max_speed_ + 0.1);
+         flock.get_max_speed() + 0.1);
 }
 
 void Boid::wrap_borders() {
@@ -248,7 +252,7 @@ const Boid& Flock::operator[](long unsigned int i) const { return flock_[i]; }
 
 // Updates positions and velocities of the boids in the flock
 void Flock::update_flock() {
-  Flock updated{this->size()};
+  Flock updated{size()};
 
   std::transform(flock_.begin(), flock_.end(), updated.flock_.begin(),
                  [this](Boid& b) { return b.update_boid(*this); });
@@ -274,7 +278,7 @@ void Flock::init(long unsigned int n) {
       Flock::min_speed_, Flock::max_speed_);
   std::uniform_real_distribution<double> orientation(0.0, 2.0 * M_PI);
 
-  //filling flock_with randomly generated boids
+  // filling flock_with randomly generated boids
   for (long unsigned int i = 0; i != n; i++) {
     double speed{velocity_distribution(eng)};
     double angle{orientation(eng)};
@@ -408,3 +412,11 @@ std::array<double, 4> Flock::flock_statistics() const {
 }
 
 double Flock::get_dt() const { return dt_; }
+
+double Flock::get_max_speed() const { return max_speed_; };
+double Flock::get_min_speed() const { return min_speed_; };
+double Flock::get_dist() const { return dist_; };
+double Flock::get_d_s() const { return d_s_; };
+double Flock::get_s() const { return s_; };
+double Flock::get_a() const { return a_; };
+double Flock::get_c() const { return c_; };

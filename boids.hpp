@@ -9,16 +9,12 @@ namespace boids {
 class Flock;
 
 class Boid {
-  friend Flock;
   std::array<double, 2> pos_;
   std::array<double, 2> vel_;
 
   // returns sum of two arrays
   std::array<double, 2> sum_arr(std::array<double, 2> const&,
                                 std::array<double, 2> const&) const;
-
-  // return the distance between two boids, taking into account the torrus wrap
-  double true_distance(Boid const& a) const;
 
   // returns a Flock filled with the closest boids with their positions wrapped
   // so that they are next to the boid the method gets called on
@@ -43,10 +39,13 @@ class Boid {
   // kees a boid inside the window
   void wrap_borders();
 
+ public:
   // returns an updated boid based on those near it
   Boid update_boid(Flock const& flock);
 
- public:
+  // return the distance between two boids, taking into account the torrus wrap
+  double true_distance(Boid const& a) const;
+
   // returns magnitude of the velocity of the boid
   double velocity() const;
 
@@ -63,8 +62,6 @@ class Boid {
 };
 
 class Flock {
-  friend Boid;
-
   std::vector<Boid> flock_;
   static double max_speed_;
   static double min_speed_;
@@ -110,6 +107,27 @@ class Flock {
 
   // returns FLock::dt_
   double get_dt() const;
+
+  // returns Flock::max_speed_
+  double get_max_speed() const;
+
+  // returns Flock::min_speed_
+  double get_min_speed() const;
+
+  // returns Flock::dist_
+  double get_dist() const;
+
+  // returns Flock::d_s_
+  double get_d_s() const;
+
+  // returns Flock::s_
+  double get_s() const;
+
+  // returns Flock::a_
+  double get_a() const;
+
+  // returns Flock::c_
+  double get_c() const;
 };
 }  // namespace boids
 #endif
