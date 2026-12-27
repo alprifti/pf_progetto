@@ -5,8 +5,8 @@
 #include <fstream>
 
 #include "boid.hpp"
-#include "boidGrid.hpp"
-#include "boidSettings.hpp"
+#include "boid_grid.hpp"
+#include "boid_settings.hpp"
 
 namespace boids {
 

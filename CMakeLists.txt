@@ -41,7 +41,7 @@ find_package(SFML 2.6 COMPONENTS graphics REQUIRED)
 
 # dichiara un eseguibile chiamato "progetto", prodotto a partire dai file sorgente indicati
 # sostituire "progetto" con il nome del proprio eseguibile e i file sorgente con i propri (con nomi sensati!)
-add_executable(progetto main.cpp flock.cpp vec2.cpp boid.cpp boidSettings.cpp boidGrid.cpp)
+add_executable(progetto main.cpp flock.cpp vec2.cpp boid.cpp boid_settings.cpp boid_grid.cpp)
 # nel caso si usi SFML. analogamente per eventuali altre librerie
 target_link_libraries(progetto PRIVATE sfml-graphics sfml-window sfml-system )
 target_link_libraries(progetto PRIVATE tbb)
@@ -53,7 +53,7 @@ target_link_libraries(progetto PRIVATE tbb)
 if (BUILD_TESTING)
 
   # aggiungi l'eseguibile progetto.t
-  add_executable(progetto.t test.cpp flock.cpp boid.cpp vec2.cpp boidSettings.cpp boidGrid.cpp)
+  add_executable(progetto.t test.cpp flock.cpp boid.cpp vec2.cpp boid_settings.cpp boid_grid.cpp)
   target_link_libraries(progetto.t PRIVATE tbb)
   # aggiungi l'eseguibile progetto.t alla lista dei test
   add_test(NAME progetto.t COMMAND progetto.t)

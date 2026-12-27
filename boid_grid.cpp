@@ -1,4 +1,4 @@
-#include "boidGrid.hpp"
+#include "boid_grid.hpp"
 
 #include <algorithm>
 #include <cassert>

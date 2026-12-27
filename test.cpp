@@ -1,6 +1,6 @@
 #define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
-#include "boidGrid.hpp"
-#include "boidSettings.hpp"
+#include "boid_grid.hpp"
+#include "boid_settings.hpp"
 #include "doctest.h"
 #include "flock.hpp"
 

@@ -1,7 +1,7 @@
 #include <iostream>
 #include <cmath>
 
-#include "boidSettings.hpp"
+#include "boid_settings.hpp"
 
 using namespace boids;
 
