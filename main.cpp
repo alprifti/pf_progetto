@@ -1,26 +1,18 @@
 #include <SFML/Graphics.hpp>
-#include <SFML/Window.hpp>
-#include <SFML/Window/Event.hpp>
-#include <SFML/Window/WindowBase.hpp>
+#include <algorithm>
+#include <cassert>
 #include <cmath>
+#include <execution>
 #include <fstream>
 #include <iostream>
-#include <optional>
+#include <numeric>
+#include <array>
 #include <vector>
 
-#include "boids.hpp"
+#include "flock.hpp"
 
 int main() {
   try {
-    long unsigned int n{};
-    std::cout << "Insert number of boids [1,500]" << std::endl;
-    std::cin >> n;
-    if (n < 1 || n > 500) {
-      std::cout << "Wrong number of boids, terminating program" << std::endl;
-      return EXIT_FAILURE;
-    }
-    boids::Flock flock{};
-
     // take input stream of parameters and initialize flock
     std::string path{"config/"};
     std::string file_name{};
@@ -32,18 +24,22 @@ int main() {
       throw std::runtime_error{"Failure to open configuration file"};
     }
 
-    flock.flight_parameters(is);
+    long unsigned int n{};
+    std::cout << "Insert number of boids [1,20000]" << std::endl;
+    std::cin >> n;
+    if (n < 1 || n > 20000) {
+      std::cout << "Wrong number of boids" << std::endl;
+      return EXIT_FAILURE;
+    }
+
+    boids::Flock flock{n, is};
+
     is.close();
     flock.init(n);
 
-    // fill vector with triangles
-    std::vector<sf::CircleShape> triangles;
-    for (long unsigned int i{}; i < flock.size(); i++) {
-      triangles.push_back(sf::CircleShape(8.f, 3));
-      triangles[i].setFillColor(sf::Color::Green);
-      triangles[i].setOrigin(8.f, 8.f);
-      triangles[i].setScale(0.5, 1.f);
-    }
+    sf::VertexArray vertex{sf::Triangles, 3 * n};
+    std::vector<std::size_t> indices(n);
+    std::iota(indices.begin(), indices.end(), 0);
 
     // initialize window
     sf::RenderWindow window = sf::RenderWindow(
@@ -51,8 +47,6 @@ int main() {
     window.setFramerateLimit(60);
 
     sf::Event event;
-
-    std::cout << "Window created and circle initialized" << std::endl;
 
     // drawing loop
     std::ofstream os{"statistics"};
@@ -72,7 +66,7 @@ int main() {
         }
       }
 
-      if (iterations % 60 == 0) {
+      if (iterations % 300 == 0 && iterations != 0) {
         statistics = flock.flock_statistics();
         os << static_cast<double>(iterations) * flock.get_dt() << " "
            << statistics[0] << " " << statistics[1] << " " << statistics[2]
@@ -81,14 +75,44 @@ int main() {
 
       window.clear(sf::Color::Black);
 
-      // draw triangles
-      for (long unsigned int i = 0; i != flock.size(); i++) {
-        triangles[i].setRotation(
-            static_cast<float>((flock[i].orientation()) * 180.0 / M_PI + 90.f));
-        triangles[i].setPosition(static_cast<float>(flock[i].get_pos_x()),
-                                 static_cast<float>(flock[i].get_pos_y()));
-        window.draw(triangles[i]);
-      }
+      double min = flock.get_min_speed();
+      double max = flock.get_max_speed();
+      double m{255 / (max - min)};
+      double q{-m * min};
+
+      std::for_each(
+          std::execution::par, indices.begin(), indices.end(),
+          [&](std::size_t i) {
+            assert(vertex.getVertexCount() == 3 * flock.size());
+            double speed{flock[i].vel_.mod()};
+
+            uint8_t color_value =
+                static_cast<uint8_t>(std::clamp(speed * m + q, 0., 255.));
+
+            uint8_t complement_color_value{
+                static_cast<uint8_t>(255 - color_value)};
+
+            sf::Color color(color_value, 130, complement_color_value, 200);
+
+            vertex[3 * i].color = color;
+            vertex[3 * i + 1].color = color;
+            vertex[3 * i + 2].color = color;
+
+            float mod{static_cast<float>(flock[i].vel_.mod())};
+            float cos_a{static_cast<float>(flock[i].vel_.x_ / mod)};
+            float sin_a{static_cast<float>(flock[i].vel_.y_ / mod)};
+            sf::Vector2f back{static_cast<float>(flock[i].pos_.x_) - cos_a,
+                              static_cast<float>(flock[i].pos_.y_) - sin_a};
+            sf::Vector2f side{-sin_a, cos_a};
+
+            vertex[3 * i].position = {
+                static_cast<float>(flock[i].pos_.x_) + 5.f * cos_a,
+                static_cast<float>(flock[i].pos_.y_) + 5.f * sin_a};
+            vertex[3 * i + 1].position = back + side * 2.f;
+            vertex[3 * i + 2].position = back - side * 2.f;
+          });
+      window.draw(vertex);
+
       flock.update_flock();
 
       window.display();

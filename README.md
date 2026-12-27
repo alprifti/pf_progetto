@@ -1,1 +1,0 @@
-Progetto di simulazione di uno stormo di uccelli

@@ -32,14 +32,19 @@ if (CMAKE_CXX_COMPILER_ID MATCHES "GNU")
 endif()
 string(APPEND CMAKE_EXE_LINKER_FLAGS_DEBUG " -fsanitize=address,undefined")
 
+##########################
+find_package(TBB REQUIRED)
+##########################
+
 # se usato, richiedi il componente graphics della libreria SFML (versione 2.6 in Ubuntu 24.04)
 find_package(SFML 2.6 COMPONENTS graphics REQUIRED)
 
 # dichiara un eseguibile chiamato "progetto", prodotto a partire dai file sorgente indicati
 # sostituire "progetto" con il nome del proprio eseguibile e i file sorgente con i propri (con nomi sensati!)
-add_executable(progetto main.cpp boids.cpp)
+add_executable(progetto main.cpp flock.cpp vec2.cpp boid.cpp boidSettings.cpp boidGrid.cpp)
 # nel caso si usi SFML. analogamente per eventuali altre librerie
-target_link_libraries(progetto PRIVATE sfml-graphics sfml-window sfml-system)
+target_link_libraries(progetto PRIVATE sfml-graphics sfml-window sfml-system )
+target_link_libraries(progetto PRIVATE tbb)
 
 # aggiungere eventuali altri eseguibili
 
@@ -48,7 +53,8 @@ target_link_libraries(progetto PRIVATE sfml-graphics sfml-window sfml-system)
 if (BUILD_TESTING)
 
   # aggiungi l'eseguibile progetto.t
-  add_executable(progetto.t test.cpp boids.cpp)
+  add_executable(progetto.t test.cpp flock.cpp boid.cpp vec2.cpp boidSettings.cpp boidGrid.cpp)
+  target_link_libraries(progetto.t PRIVATE tbb)
   # aggiungi l'eseguibile progetto.t alla lista dei test
   add_test(NAME progetto.t COMMAND progetto.t)
 

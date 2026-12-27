@@ -1,3 +1,3 @@
-300.0 0.0 250.0 10.0 2.0 0.3 0.2 0.02
+240.0 95.0 30.0 5.0 30 2 3 0.01 0.2 2.14
 
-maxSpeed [100,500];   minSpeed [0,99];    dist [10,250];   d_s [1,100]; separation [0,10]; alignment [0,10];  coesion [0,10];    dt (0,0.1]
+maxSpeed [100,500];   minSpeed [0,99];    dist [10,250];   d_s [1,100]; separation [0,10]; alignment [0,10];  coesion [0,10];    dt (0,0.1]    acceleration [0,0.1]  fov[0,2*pi]
