@@ -97,7 +97,7 @@ void Flock::update_boid(Boid const& b) {
 
   updated_[b.id_].clamp_speed(settings_.max_speed_, settings_.min_speed_);
   updated_[b.id_].wrap_borders(settings_.world_x_, settings_.world_y_);
-};
+}
 
 long unsigned int Flock::size() const { return flock_.size(); }
 
@@ -214,5 +214,5 @@ std::array<double, 4> Flock::flock_statistics() const {
 
 double Flock::get_dt() const { return settings_.dt_; }
 
-double Flock::get_max_speed() const { return settings_.max_speed_; };
-double Flock::get_min_speed() const { return settings_.min_speed_; };
+double Flock::get_max_speed() const { return settings_.max_speed_; }
+double Flock::get_min_speed() const { return settings_.min_speed_; }

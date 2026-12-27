@@ -45,16 +45,16 @@ Vec2 Boid::acceleration(double acc, double target) const {
 }
 
 Boid::Boid(Vec2 pos, Vec2 vel, std::size_t id)
-    : pos_{pos}, vel_{vel}, id_{id} {};
+    : pos_{pos}, vel_{vel}, id_{id} {}
 
-Boid::Boid(std::size_t id) : Boid(Vec2{0., 0.}, Vec2{0., 0.}, id) {};
+Boid::Boid(std::size_t id) : Boid(Vec2{0., 0.}, Vec2{0., 0.}, id) {}
 
-Boid::Boid() : Boid(Vec2{0., 0.}, Vec2{0., 0.}, 0) {};
+Boid::Boid() : Boid(Vec2{0., 0.}, Vec2{0., 0.}, 0) {}
 
-double Boid::orientation() const { return std::atan2(vel_.y_, vel_.x_); };
+double Boid::orientation() const { return std::atan2(vel_.y_, vel_.x_); }
 
-double Boid::get_pos_x() const { return pos_.x_; };
-double Boid::get_pos_y() const { return pos_.y_; };
+double Boid::get_pos_x() const { return pos_.x_; }
+double Boid::get_pos_y() const { return pos_.y_; }
 
 void Boid::clamp_speed(double max, double min) {
   double velocity{vel_.mod()};

@@ -14,7 +14,7 @@ void BoidGrid::insert(Boid& b) {
 
   std::size_t index = static_cast<std::size_t>(dy * world_x_int_ + dx);
   grid_[index].cell_.push_back(b.id_);
-};
+}
 
 void BoidGrid::clear() {
   for (auto& cell : grid_) {
